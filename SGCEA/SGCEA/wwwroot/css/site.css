@@ -429,3 +429,51 @@ input[type="password"]::-ms-clear {
         text-align: center;
     }
 }
+
+/* ===== FOCO DE BOTONES EN COLOR ACENTO ===== */
+.btn-primary:active,
+.btn-primary:active:focus {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    box-shadow: none !important;
+}
+
+.btn-outline-primary:active,
+.btn-outline-primary:active:focus,
+.btn-outline-secondary:active,
+.btn-outline-secondary:active:focus,
+.btn-outline-danger:active,
+.btn-outline-danger:active:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.btn:focus,
+.btn:focus-visible {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.form-check-input:focus {
+    box-shadow: none !important;
+    border-color: var(--accent) !important;
+}
+
+/* ===== BOTONES DE ACCIÓN DE TABLA ===== */
+.btn-outline-primary {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #fff !important;
+}
+
+/* ===== CHECKBOX NARANJA ===== */
+.form-check-input:checked {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+}

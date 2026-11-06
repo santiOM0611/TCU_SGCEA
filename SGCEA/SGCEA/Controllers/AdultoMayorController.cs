@@ -1,0 +1,154 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SGCEA.Data;
+using SGCEA.Models;
+
+namespace SGCEA.Controllers
+{
+    [Authorize]
+    public class AdultoMayorController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public AdultoMayorController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // GET: AdultoMayor
+        public async Task<IActionResult> Index()
+        {
+            var lista = await _context.AdultosMayores
+                .OrderBy(a => a.Apellidos)
+                .ToListAsync();
+            return View(lista);
+        }
+
+        // GET: AdultoMayor/Crear
+        public IActionResult Crear()
+        {
+            return View(new AdultoMayorViewModel());
+        }
+
+        // POST: AdultoMayor/Crear
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Crear(AdultoMayorViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            // Verificar cédula duplicada
+            if (await _context.AdultosMayores.AnyAsync(a => a.Cedula == modelo.Cedula))
+            {
+                ModelState.AddModelError("Cedula", "Ya existe un adulto mayor registrado con esa cédula.");
+                return View(modelo);
+            }
+
+            var adulto = new AdultoMayor
+            {
+                Cedula = modelo.Cedula,
+                Nombre = modelo.Nombre,
+                Apellidos = modelo.Apellidos,
+                FechaNacimiento = modelo.FechaNacimiento,
+                Telefono = modelo.Telefono,
+                Direccion = modelo.Direccion,
+                ContactoEmergencia = modelo.ContactoEmergencia,
+                TelefonoEmergencia = modelo.TelefonoEmergencia,
+                Activo = modelo.Activo
+            };
+
+            _context.AdultosMayores.Add(adulto);
+            await _context.SaveChangesAsync();
+
+            TempData["Exito"] = "Adulto mayor registrado correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: AdultoMayor/Editar/5
+        public async Task<IActionResult> Editar(int id)
+        {
+            var adulto = await _context.AdultosMayores.FindAsync(id);
+            if (adulto == null)
+                return NotFound();
+
+            var modelo = new AdultoMayorViewModel
+            {
+                Id = adulto.Id,
+                Cedula = adulto.Cedula,
+                Nombre = adulto.Nombre,
+                Apellidos = adulto.Apellidos,
+                FechaNacimiento = adulto.FechaNacimiento,
+                Telefono = adulto.Telefono,
+                Direccion = adulto.Direccion,
+                ContactoEmergencia = adulto.ContactoEmergencia,
+                TelefonoEmergencia = adulto.TelefonoEmergencia,
+                Activo = adulto.Activo
+            };
+
+            return View(modelo);
+        }
+
+        // POST: AdultoMayor/Editar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(int id, AdultoMayorViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            // Verificar cédula duplicada excluyendo el registro actual
+            if (await _context.AdultosMayores.AnyAsync(a => a.Cedula == modelo.Cedula && a.Id != id))
+            {
+                ModelState.AddModelError("Cedula", "Ya existe otro adulto mayor registrado con esa cédula.");
+                return View(modelo);
+            }
+
+            var adulto = await _context.AdultosMayores.FindAsync(id);
+            if (adulto == null)
+                return NotFound();
+
+            adulto.Cedula = modelo.Cedula;
+            adulto.Nombre = modelo.Nombre;
+            adulto.Apellidos = modelo.Apellidos;
+            adulto.FechaNacimiento = modelo.FechaNacimiento;
+            adulto.Telefono = modelo.Telefono;
+            adulto.Direccion = modelo.Direccion;
+            adulto.ContactoEmergencia = modelo.ContactoEmergencia;
+            adulto.TelefonoEmergencia = modelo.TelefonoEmergencia;
+            adulto.Activo = modelo.Activo;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Exito"] = "Adulto mayor actualizado correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: AdultoMayor/Detalles/5
+        public async Task<IActionResult> Detalles(int id)
+        {
+            var adulto = await _context.AdultosMayores.FindAsync(id);
+            if (adulto == null)
+                return NotFound();
+
+            return View(adulto);
+        }
+
+        // POST: AdultoMayor/Eliminar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            var adulto = await _context.AdultosMayores.FindAsync(id);
+            if (adulto == null)
+                return NotFound();
+
+            _context.AdultosMayores.Remove(adulto);
+            await _context.SaveChangesAsync();
+
+            TempData["Exito"] = "Adulto mayor eliminado correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}
