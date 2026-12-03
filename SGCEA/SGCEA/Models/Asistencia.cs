@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SGCEA.Models
 {
@@ -7,18 +8,17 @@ namespace SGCEA.Models
         public int Id { get; set; }
 
         [Required]
-        [DataType(DataType.Date)]
-        [Display(Name = "Fecha")]
-        public DateTime Fecha { get; set; }
-
-        [Display(Name = "Presente")]
-        public bool Presente { get; set; }
-
-        [Display(Name = "Observaciones")]
-        public string Observaciones { get; set; }
-
-        // Llave foránea
+        [Display(Name = "Adulto Mayor")]
         public int AdultoMayorId { get; set; }
-        public AdultoMayor AdultoMayor { get; set; }
+
+        [ForeignKey("AdultoMayorId")]
+        public AdultoMayor? AdultoMayor { get; set; }
+
+        [Required]
+        [Display(Name = "Actividad")]
+        public int ActividadId { get; set; }
+
+        [ForeignKey("ActividadId")]
+        public Actividad? Actividad { get; set; }
     }
 }

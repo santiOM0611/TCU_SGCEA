@@ -140,9 +140,15 @@ namespace SGCEA.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
+            // Bloquear si tiene asistencias registradas
+            if (await _context.Asistencias.AnyAsync(a => a.AdultoMayorId == id))
+            {
+                TempData["Error"] = "No se puede eliminar el adulto mayor porque está registrado en una o más actividades.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var adulto = await _context.AdultosMayores.FindAsync(id);
-            if (adulto == null)
-                return NotFound();
+            if (adulto == null) return NotFound();
 
             _context.AdultosMayores.Remove(adulto);
             await _context.SaveChangesAsync();

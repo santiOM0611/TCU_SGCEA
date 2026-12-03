@@ -1,0 +1,80 @@
+﻿@model IEnumerable<SGCEA.Models.Actividad>
+@{
+    ViewData["Title"] = "Actividades";
+}
+
+<div class="page-header">
+    <h1><i class="fa fa-calendar-alt me-2"></i>Actividades</h1>
+    <p>Gestión de actividades del centro</p>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Listado de actividades</span>
+        <a asp-action="Crear" class="btn btn-primary btn-sm">
+            <i class="fa fa-plus me-1"></i> Nueva
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fa fa-calendar-alt fa-2x mb-2 d-block"></i>
+                No hay actividades registradas.
+            </div>
+        }
+        else
+        {
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Lugar</th>
+                        <th>Instructor</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Nombre</td>
+                            <td>@item.Fecha?.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Hora?.ToString(@"hh\:mm")</td>
+                            <td>@item.Lugar</td>
+                            <td>@item.Instructor</td>
+                            <td>
+                                @if (item.Activa)
+                                {
+                                    <span class="badge-activo">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-inactivo">Inactiva</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Detalles" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary me-1">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                                <a asp-action="Editar" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fa fa-pencil"></i>
+                                </a>
+                                <form asp-action="Eliminar" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de que desea eliminar esta actividad?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

@@ -1,0 +1,50 @@
+﻿@model SGCEA.Models.AsistenciaViewModel
+@{
+    ViewData["Title"] = "Editar Asistencia";
+}
+
+<div class="page-header">
+    <h1><i class="fa fa-clipboard-check me-2"></i>Editar Asistencia</h1>
+    <p>Modifique el registro de asistencia</p>
+</div>
+
+<div class="card">
+    <div class="card-header">Datos de la asistencia</div>
+    <div class="card-body">
+        <form asp-action="Editar" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AdultoMayorId" class="form-label"></label>
+                    <select asp-for="AdultoMayorId" asp-items="Model.AdultosMayores" class="form-select">
+                        <option value="">-- Seleccione un adulto mayor --</option>
+                    </select>
+                    <span asp-validation-for="AdultoMayorId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ActividadId" class="form-label"></label>
+                    <select asp-for="ActividadId" asp-items="Model.Actividades" class="form-select">
+                        <option value="">-- Seleccione una actividad --</option>
+                    </select>
+                    <span asp-validation-for="ActividadId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save me-1"></i> Guardar cambios
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left me-1"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
