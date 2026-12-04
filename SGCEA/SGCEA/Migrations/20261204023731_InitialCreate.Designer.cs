@@ -11,7 +11,7 @@ using SGCEA.Data;
 namespace SGCEA.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261027211121_InitialCreate")]
+    [Migration("20261204023731_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -220,26 +220,39 @@ namespace SGCEA.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<bool>("Activa")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Descripcion")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
-                    b.Property<DateTime>("Fecha")
+                    b.Property<DateTime?>("Fecha")
+                        .IsRequired()
                         .HasColumnType("datetime(6)");
 
-                    b.Property<TimeSpan>("HoraFin")
+                    b.Property<TimeSpan?>("Hora")
+                        .IsRequired()
                         .HasColumnType("time(6)");
 
-                    b.Property<TimeSpan>("HoraInicio")
-                        .HasColumnType("time(6)");
+                    b.Property<string>("ImagenRuta")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Instructor")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Lugar")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Responsable")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.HasKey("Id");
 
@@ -255,32 +268,33 @@ namespace SGCEA.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Apellidos")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Cedula")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("ContactoEmergencia")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("Direccion")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
 
-                    b.Property<DateTime>("FechaNacimiento")
+                    b.Property<DateTime?>("FechaNacimiento")
+                        .IsRequired()
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("PrimerApellido")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("SegundoApellido")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("Telefono")
                         .IsRequired()
@@ -301,32 +315,6 @@ namespace SGCEA.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("AdultoMayorId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("Fecha")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("Observaciones")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<bool>("Presente")
-                        .HasColumnType("tinyint(1)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AdultoMayorId");
-
-                    b.ToTable("Asistencias");
-                });
-
-            modelBuilder.Entity("SGCEA.Models.ParticipacionActividad", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
                     b.Property<int>("ActividadId")
                         .HasColumnType("int");
 
@@ -339,7 +327,7 @@ namespace SGCEA.Migrations
 
                     b.HasIndex("AdultoMayorId");
 
-                    b.ToTable("ParticipacionesActividades");
+                    b.ToTable("Asistencias");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -395,25 +383,14 @@ namespace SGCEA.Migrations
 
             modelBuilder.Entity("SGCEA.Models.Asistencia", b =>
                 {
-                    b.HasOne("SGCEA.Models.AdultoMayor", "AdultoMayor")
-                        .WithMany("Asistencias")
-                        .HasForeignKey("AdultoMayorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("AdultoMayor");
-                });
-
-            modelBuilder.Entity("SGCEA.Models.ParticipacionActividad", b =>
-                {
                     b.HasOne("SGCEA.Models.Actividad", "Actividad")
-                        .WithMany("Participaciones")
+                        .WithMany()
                         .HasForeignKey("ActividadId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SGCEA.Models.AdultoMayor", "AdultoMayor")
-                        .WithMany("Participaciones")
+                        .WithMany()
                         .HasForeignKey("AdultoMayorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -421,18 +398,6 @@ namespace SGCEA.Migrations
                     b.Navigation("Actividad");
 
                     b.Navigation("AdultoMayor");
-                });
-
-            modelBuilder.Entity("SGCEA.Models.Actividad", b =>
-                {
-                    b.Navigation("Participaciones");
-                });
-
-            modelBuilder.Entity("SGCEA.Models.AdultoMayor", b =>
-                {
-                    b.Navigation("Asistencias");
-
-                    b.Navigation("Participaciones");
                 });
 #pragma warning restore 612, 618
         }

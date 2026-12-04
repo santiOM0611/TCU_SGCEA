@@ -21,15 +21,19 @@ namespace SGCEA.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    Nombre = table.Column<string>(type: "longtext", nullable: false)
+                    Nombre = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Descripcion = table.Column<string>(type: "longtext", nullable: false)
+                    Descripcion = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    HoraInicio = table.Column<TimeSpan>(type: "time(6)", nullable: false),
-                    HoraFin = table.Column<TimeSpan>(type: "time(6)", nullable: false),
-                    Responsable = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
+                    Hora = table.Column<TimeSpan>(type: "time(6)", nullable: false),
+                    Lugar = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Instructor = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ImagenRuta = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Activa = table.Column<bool>(type: "tinyint(1)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -43,20 +47,18 @@ namespace SGCEA.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    Nombre = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    PrimerApellido = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    SegundoApellido = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
                     Cedula = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Nombre = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Apellidos = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     FechaNacimiento = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     Telefono = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Direccion = table.Column<string>(type: "longtext", nullable: false)
+                    Direccion = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ContactoEmergencia = table.Column<string>(type: "longtext", nullable: false)
+                    ContactoEmergencia = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     TelefonoEmergencia = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -128,44 +130,20 @@ namespace SGCEA.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    Fecha = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    Presente = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    Observaciones = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    AdultoMayorId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Asistencias", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Asistencias_AdultosMayores_AdultoMayorId",
-                        column: x => x.AdultoMayorId,
-                        principalTable: "AdultosMayores",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "ParticipacionesActividades",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     AdultoMayorId = table.Column<int>(type: "int", nullable: false),
                     ActividadId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ParticipacionesActividades", x => x.Id);
+                    table.PrimaryKey("PK_Asistencias", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ParticipacionesActividades_Actividades_ActividadId",
+                        name: "FK_Asistencias_Actividades_ActividadId",
                         column: x => x.ActividadId,
                         principalTable: "Actividades",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ParticipacionesActividades_AdultosMayores_AdultoMayorId",
+                        name: "FK_Asistencias_AdultosMayores_AdultoMayorId",
                         column: x => x.AdultoMayorId,
                         principalTable: "AdultosMayores",
                         principalColumn: "Id",
@@ -301,6 +279,11 @@ namespace SGCEA.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Asistencias_ActividadId",
+                table: "Asistencias",
+                column: "ActividadId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Asistencias_AdultoMayorId",
                 table: "Asistencias",
                 column: "AdultoMayorId");
@@ -341,16 +324,6 @@ namespace SGCEA.Migrations
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ParticipacionesActividades_ActividadId",
-                table: "ParticipacionesActividades",
-                column: "ActividadId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ParticipacionesActividades_AdultoMayorId",
-                table: "ParticipacionesActividades",
-                column: "AdultoMayorId");
         }
 
         /// <inheritdoc />
@@ -375,19 +348,16 @@ namespace SGCEA.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "ParticipacionesActividades");
+                name: "Actividades");
+
+            migrationBuilder.DropTable(
+                name: "AdultosMayores");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
-
-            migrationBuilder.DropTable(
-                name: "Actividades");
-
-            migrationBuilder.DropTable(
-                name: "AdultosMayores");
         }
     }
 }
