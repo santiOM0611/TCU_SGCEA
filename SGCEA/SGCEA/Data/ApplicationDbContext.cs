@@ -14,6 +14,6 @@ namespace SGCEA.Data
         public DbSet<AdultoMayor> AdultosMayores { get; set; }
         public DbSet<Asistencia> Asistencias { get; set; }
         public DbSet<Actividad> Actividades { get; set; }
-        public DbSet<ParticipacionActividad> ParticipacionesActividades { get; set; }
+
     }
 }

@@ -16,7 +16,6 @@ namespace SGCEA.Controllers
             _context = context;
         }
 
-        // GET: AdultoMayor
         public async Task<IActionResult> Index()
         {
             var lista = await _context.AdultosMayores
@@ -25,13 +24,11 @@ namespace SGCEA.Controllers
             return View(lista);
         }
 
-        // GET: AdultoMayor/Crear
         public IActionResult Crear()
         {
             return View(new AdultoMayorViewModel());
         }
 
-        // POST: AdultoMayor/Crear
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(AdultoMayorViewModel modelo)
@@ -39,7 +36,6 @@ namespace SGCEA.Controllers
             if (!ModelState.IsValid)
                 return View(modelo);
 
-            // Verificar cédula duplicada
             if (await _context.AdultosMayores.AnyAsync(a => a.Cedula == modelo.Cedula))
             {
                 ModelState.AddModelError("Cedula", "Ya existe un adulto mayor registrado con esa cédula.");
@@ -66,7 +62,6 @@ namespace SGCEA.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: AdultoMayor/Editar/5
         public async Task<IActionResult> Editar(int id)
         {
             var adulto = await _context.AdultosMayores.FindAsync(id);
@@ -90,7 +85,6 @@ namespace SGCEA.Controllers
             return View(modelo);
         }
 
-        // POST: AdultoMayor/Editar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id, AdultoMayorViewModel modelo)
@@ -98,7 +92,6 @@ namespace SGCEA.Controllers
             if (!ModelState.IsValid)
                 return View(modelo);
 
-            // Verificar cédula duplicada excluyendo el registro actual
             if (await _context.AdultosMayores.AnyAsync(a => a.Cedula == modelo.Cedula && a.Id != id))
             {
                 ModelState.AddModelError("Cedula", "Ya existe otro adulto mayor registrado con esa cédula.");
@@ -108,6 +101,16 @@ namespace SGCEA.Controllers
             var adulto = await _context.AdultosMayores.FindAsync(id);
             if (adulto == null)
                 return NotFound();
+
+            // Bloquear desactivación si tiene asistencias
+            if (!modelo.Activo && adulto.Activo)
+            {
+                if (await _context.Asistencias.AnyAsync(a => a.AdultoMayorId == id))
+                {
+                    TempData["Error"] = "No se puede desactivar el adulto mayor porque está registrado en una o más actividades.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
 
             adulto.Cedula = modelo.Cedula;
             adulto.Nombre = modelo.Nombre;
@@ -125,7 +128,6 @@ namespace SGCEA.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: AdultoMayor/Detalles/5
         public async Task<IActionResult> Detalles(int id)
         {
             var adulto = await _context.AdultosMayores.FindAsync(id);
@@ -135,12 +137,10 @@ namespace SGCEA.Controllers
             return View(adulto);
         }
 
-        // POST: AdultoMayor/Eliminar/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
-            // Bloquear si tiene asistencias registradas
             if (await _context.Asistencias.AnyAsync(a => a.AdultoMayorId == id))
             {
                 TempData["Error"] = "No se puede eliminar el adulto mayor porque está registrado en una o más actividades.";

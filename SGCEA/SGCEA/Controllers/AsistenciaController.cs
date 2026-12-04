@@ -28,9 +28,12 @@ namespace SGCEA.Controllers
             return View(lista);
         }
 
-        public async Task<IActionResult> Registrar()
+        public async Task<IActionResult> Registrar(int? actividadId = null)
         {
-            var modelo = new AsistenciaViewModel();
+            var modelo = new AsistenciaViewModel
+            {
+                ActividadId = actividadId ?? 0
+            };
             await CargarListas(modelo);
             return View(modelo);
         }

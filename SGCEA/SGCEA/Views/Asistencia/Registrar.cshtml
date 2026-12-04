@@ -1,6 +1,10 @@
 ﻿@model SGCEA.Models.AsistenciaViewModel
 @{
     ViewData["Title"] = "Registrar Asistencia";
+    var actividadFija = Model.ActividadId > 0 &&
+                        Model.Actividades != null &&
+                        Model.Actividades.Cast<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>()
+                             .Any(x => x.Value == Model.ActividadId.ToString());
 }
 
 <div class="page-header">
@@ -24,9 +28,21 @@
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="ActividadId" class="form-label"></label>
-                    <select asp-for="ActividadId" asp-items="Model.Actividades" class="form-select">
-                        <option value="">-- Seleccione una actividad --</option>
-                    </select>
+                    @if (actividadFija)
+                    {
+                        var nombreActividad = Model.Actividades!
+                            .Cast<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>()
+                            .First(x => x.Value == Model.ActividadId.ToString()).Text;
+                        <input type="hidden" asp-for="ActividadId" />
+                        <input type="text" class="form-control" value="@nombreActividad"
+                               readonly style="background:#f8fafa;" />
+                    }
+                    else
+                    {
+                        <select asp-for="ActividadId" asp-items="Model.Actividades" class="form-select">
+                            <option value="">-- Seleccione una actividad --</option>
+                        </select>
+                    }
                     <span asp-validation-for="ActividadId" class="text-danger small"></span>
                 </div>
             </div>

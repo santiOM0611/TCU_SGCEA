@@ -29,10 +29,16 @@ namespace SGCEA.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var resultado = await _signInManager.PasswordSignInAsync(
-                model.Email.Trim(), model.Password, false, lockoutOnFailure: false);
+                model.Email.Trim(), model.Password, false, lockoutOnFailure: true);
 
             if (resultado.Succeeded)
                 return RedirectToAction("Index", "Home");
+
+            if (resultado.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "La cuenta está bloqueada por demasiados intentos fallidos. Intente de nuevo en 10 minutos.");
+                return View(model);
+            }
 
             ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos.");
             return View(model);
